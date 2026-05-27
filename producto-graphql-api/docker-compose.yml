@@ -1,0 +1,46 @@
+services:
+  postgres-graphql:
+    image: postgres:16-alpine
+    container_name: producto-graphql-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-productos_graphql_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_GRAPHQL_HOST_PORT:-5434}:5432"
+    volumes:
+      - postgres_graphql_data:/var/lib/postgresql/data
+    networks:
+      - producto-graphql-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  graphql-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: producto-graphql-app
+    depends_on:
+      postgres-graphql:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres-graphql
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-productos_graphql_db}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${GRAPHQL_HOST_PORT:-8081}:8080"
+    networks:
+      - producto-graphql-network
+
+volumes:
+  postgres_graphql_data:
+
+networks:
+  producto-graphql-network:
+    driver: bridge

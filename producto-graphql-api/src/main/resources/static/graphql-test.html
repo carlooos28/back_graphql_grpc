@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Producto API GraphQL</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6f8;
+      color: #18212f;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    p {
+      margin: 0 0 22px;
+      color: #536173;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    textarea,
+    pre {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 460px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 16px;
+      font: 14px/1.5 Menlo, Consolas, monospace;
+      overflow: auto;
+    }
+
+    pre {
+      white-space: pre-wrap;
+    }
+
+    button {
+      margin: 14px 0;
+      border: 0;
+      border-radius: 8px;
+      background: #1167b1;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 11px 18px;
+    }
+
+    button:disabled {
+      background: #7b8da3;
+      cursor: wait;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Producto API GraphQL</h1>
+  <p>Prueba local sin CDN. Endpoint: <strong>/graphql</strong></p>
+
+  <div class="grid">
+    <section>
+      <label for="query"><strong>Consulta o mutacion</strong></label>
+      <textarea id="query">query {
+  productos {
+    id
+    nombre
+    descripcion
+    precio
+  }
+}</textarea>
+      <button id="run">Ejecutar</button>
+    </section>
+
+    <section>
+      <strong>Respuesta</strong>
+      <pre id="result">La respuesta aparecera aqui.</pre>
+    </section>
+  </div>
+</main>
+
+<script>
+  const button = document.getElementById('run');
+  const query = document.getElementById('query');
+  const result = document.getElementById('result');
+
+  async function runQuery() {
+    button.disabled = true;
+    result.textContent = 'Ejecutando...';
+
+    try {
+      const response = await fetch('/graphql', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ query: query.value })
+      });
+
+      const payload = await response.json();
+      result.textContent = JSON.stringify(payload, null, 2);
+    } catch (error) {
+      result.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  button.addEventListener('click', runQuery);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+services:
+  postgres-grpc:
+    image: postgres:16-alpine
+    container_name: producto-grpc-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-productos_grpc_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_GRPC_HOST_PORT:-5435}:5432"
+    volumes:
+      - postgres_grpc_data:/var/lib/postgresql/data
+    networks:
+      - producto-grpc-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  grpc-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: producto-grpc-app
+    depends_on:
+      postgres-grpc:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres-grpc
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-productos_grpc_db}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${GRPC_HTTP_HOST_PORT:-8082}:8080"
+      - "${GRPC_HOST_PORT:-9090}:9090"
+    networks:
+      - producto-grpc-network
+
+volumes:
+  postgres_grpc_data:
+
+networks:
+  producto-grpc-network:
+    driver: bridge

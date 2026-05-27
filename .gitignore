@@ -1,0 +1,15 @@
+# Build outputs
+**/target/
+
+# IDE and OS files
+**/.idea/
+**/.vscode/
+*.iml
+.DS_Store
+
+# Environment files
+.env
+*.log
+
+# Proyecto integrado anterior. La entrega final usa las dos apps separadas.
+producto-api/

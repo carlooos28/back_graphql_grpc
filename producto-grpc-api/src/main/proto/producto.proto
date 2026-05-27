@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package producto;
+
+option java_multiple_files = true;
+option java_package = "com.actividad.productoapi.grpc";
+option java_outer_classname = "ProductoProto";
+
+service ProductoGrpcService {
+  rpc CrearProducto (ProductoRequestGrpc) returns (ProductoResponseGrpc);
+  rpc ListarProductos (EmptyGrpc) returns (ProductoListResponseGrpc);
+  rpc ObtenerProducto (ProductoIdRequestGrpc) returns (ProductoResponseGrpc);
+  rpc ActualizarProducto (ActualizarProductoRequestGrpc) returns (ProductoResponseGrpc);
+  rpc EliminarProducto (ProductoIdRequestGrpc) returns (EliminarProductoResponseGrpc);
+}
+
+message EmptyGrpc {
+}
+
+message ProductoIdRequestGrpc {
+  int64 id = 1;
+}
+
+message ProductoRequestGrpc {
+  string nombre = 1;
+  string descripcion = 2;
+  double precio = 3;
+}
+
+message ActualizarProductoRequestGrpc {
+  int64 id = 1;
+  ProductoRequestGrpc producto = 2;
+}
+
+message ProductoResponseGrpc {
+  int64 id = 1;
+  string nombre = 2;
+  string descripcion = 3;
+  double precio = 4;
+}
+
+message ProductoListResponseGrpc {
+  repeated ProductoResponseGrpc productos = 1;
+}
+
+message EliminarProductoResponseGrpc {
+  bool eliminado = 1;
+  string mensaje = 2;
+}
